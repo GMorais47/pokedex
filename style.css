@@ -27,7 +27,7 @@ body {
 .ctn-pesquisa {
     background-color: white;
     border-radius: 20px;
-    padding: 10px;
+    padding: 5px 10px 5px 20px;
     display: flex;
     flex-direction: row;
     gap: 10px;
@@ -43,7 +43,7 @@ body {
     border: none;
     width: 30px;
     height: 30px;
-    border-radius: 10px;
+    border-radius: 20px;
     cursor: pointer;
 }
 
@@ -57,31 +57,39 @@ main {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
-    gap: 5px;
+    gap: 10px;
 }
 
 #lista-pokemon li {
-    border: 1px solid #ccc;
-    width: calc(100% / 3 - 10px);
     display: flex;
     flex-direction: column;
     align-items: center;
+    cursor: pointer;
+}
+
+#lista-pokemon li:hover {
+    scale: 105%;
 }
 
 .ctn-imagem {
     border: 1px solid red;
-    width: 60%;
+    width: 150px;
     height: 70px;
     margin-bottom: -30px;
     z-index: 1;
 }
 
 .card {
-    width: 100%;
+    width: 200px;
+    height: 100px;
     background-color: white;
     padding: 10px;
-    padding-top: 35px;
-    border-radius: 10px;
+    padding-top: 40px;
+    border-radius: 20px;
+    box-shadow: 3px 3px 1px rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 }
 
 .ctn-numero {
