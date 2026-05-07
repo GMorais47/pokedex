@@ -1,9 +1,33 @@
-function createPokemonCard(numero, foto, nome) {
+let numTotalPokemon = 0;
+
+/* ELEMENTOS HTML */
+const lista = document.querySelector("#lista-pokemon");
+const form = document.querySelector("#form-pesquisa");
+const pesquisa = document.querySelector("#pesquisa");
+const restante = document.querySelector("#restante");
+
+/* FUNÇÕES */
+function renderizarRestante(length) {
+    restante.textContent = "Foram encontrados " + length + " de " + numTotalPokemon + " pokemons!";
+}
+
+function createPokemonCard(pokemon) {
     const li = document.createElement("li")
+    if (!pokemon?.nome) {
+        li.setAttribute("class", "inactive")
+    }
 
     const ctnImagem = document.createElement("div")
     ctnImagem.setAttribute("class", "ctn-imagem")
 
+    const img = document.createElement("img")
+    img.setAttribute("src", pokemon?.foto || "./public/pokebola.png")
+    if (!pokemon?.nome) img.setAttribute("style", "opacity:35%")
+    img.setAttribute("width", "100%")
+    img.setAttribute("height", "100%")
+    img.setAttribute("alt", pokemon?.nome || "Desconhecido")
+
+    ctnImagem.appendChild(img)
     li.appendChild(ctnImagem)
 
     const card = document.createElement("div")
@@ -12,12 +36,12 @@ function createPokemonCard(numero, foto, nome) {
     const ctnNumero = document.createElement("div")
     ctnNumero.setAttribute("class", "ctn-numero")
 
-    ctnNumero.textContent = numero
+    ctnNumero.textContent = "Nº " + pokemon.numero
 
     const ctnNome = document.createElement("div")
     ctnNome.setAttribute("class", "ctn-nome")
 
-    ctnNome.textContent = nome
+    ctnNome.textContent = pokemon?.nome || "Desconhecido"
 
     card.appendChild(ctnNumero)
     card.appendChild(ctnNome)
@@ -36,26 +60,29 @@ async function getPokemon(nome) {
 }
 
 function renderizarLista() {
-    const lista = document.querySelector("#lista-pokemon")
-
     const pokedex = JSON.parse(localStorage.getItem("pokedex")) || []
 
-    if(!Array.isArray(pokedex)) return;
+    if (!Array.isArray(pokedex)) return;
 
     lista.replaceChildren();
 
-    for (const pokemon of pokedex) {
-        const li = createPokemonCard(pokemon.numero, pokemon.foto, pokemon.nome)
+    for (let i = 1; i <= numTotalPokemon; i++) {
+        const pokemon = pokedex.find((vl) => vl.numero === i) || { numero: i }
+        const li = createPokemonCard(pokemon)
         lista.appendChild(li)
     }
+    renderizarRestante(pokedex.length)
 }
 
-const form = document.querySelector("#form-pesquisa")
+fetch("https://pokeapi.co/api/v2/pokemon/")
+    .then(async res => await res.json())
+    .then(data => { numTotalPokemon = data.count })
+    .catch(err => { console.error(err) })
+    .finally(() => { renderizarLista() })
 
+/* EVENTOS */
 form.addEventListener("submit", async e => {
     e.preventDefault()
-
-    const pesquisa = document.querySelector("#pesquisa")
 
     if (!pesquisa || !pesquisa.value.trim().length < 0) {
         return;
@@ -89,4 +116,23 @@ form.addEventListener("submit", async e => {
     renderizarLista()
 })
 
-renderizarLista()
+pesquisa.addEventListener("input", e => {
+    const texto = e.currentTarget.value.trim();
+    const pokedex = JSON.parse(localStorage.getItem("pokedex")) || []
+
+    if (!Array.isArray(pokedex)) return;
+
+    lista.replaceChildren();
+
+    const pokemons = pokedex.filter(vl => vl.nome.toLocaleLowerCase().includes(texto.toLocaleLowerCase()) || vl.numero == texto)
+
+    if (pokemons.length === 0 || texto.length === 0) {
+        renderizarLista()
+    } else {
+        for (const pokemon of pokemons) {
+            const li = createPokemonCard(pokemon)
+            lista.appendChild(li)
+        }
+        renderizarRestante(pokedex.length)
+    }
+})

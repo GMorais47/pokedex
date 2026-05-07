@@ -47,6 +47,13 @@ body {
     cursor: pointer;
 }
 
+#restante {
+    font-size: smaller;
+    margin: 20px 0 0 20px;
+    user-select: none;
+    color: gray;
+}
+
 main {
     height: 100%;
     overflow-y: scroll;
@@ -64,17 +71,21 @@ main {
     display: flex;
     flex-direction: column;
     align-items: center;
-    cursor: pointer;
+    user-select: none;
 }
 
-#lista-pokemon li:hover {
+#lista-pokemon li:hover:not(.inactive) {
+    cursor: pointer;
     scale: 105%;
 }
 
+.inactive {
+    color: rgb(145, 145, 145);
+}
+
 .ctn-imagem {
-    border: 1px solid red;
-    width: 150px;
-    height: 70px;
+    width: 96px;
+    height: 96px;
     margin-bottom: -30px;
     z-index: 1;
 }
@@ -103,6 +114,7 @@ main {
     font-size: small;
     font-weight: bold;
     text-align: center;
+    text-transform: capitalize;
 }
 
 .ctn-visualizacao {
